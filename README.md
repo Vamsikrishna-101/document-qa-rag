@@ -27,3 +27,6 @@ Open http://127.0.0.1:8000
 
 ## Limitations
 Documents are held in memory, so they clear on restart and are shared by everyone using the server. Run it locally.
+
+## Quick start on Windows
+Double-click `run.bat`.
