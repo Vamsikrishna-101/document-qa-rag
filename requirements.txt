@@ -9,3 +9,4 @@ langchain-text-splitters
 langchain-google-genai
 pytest
 httpx
+numpy
