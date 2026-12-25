@@ -1,5 +1,7 @@
 # 📄 Document Q&A with RAG
 
+![Tests](https://github.com/Vamsikrishna-101/document-qa-rag/actions/workflows/tests.yml/badge.svg)
+
 Upload a PDF or text file, ask questions, and get answers with page-level sources.
 
 ![Screenshot](docs/screenshot.png)
