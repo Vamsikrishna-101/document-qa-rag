@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Document Q&A</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#f4f6fb;color:#1c2333;max-width:720px;margin:40px auto;padding:0 16px}
+section{background:#fff;border-radius:12px;padding:20px;margin-bottom:16px;box-shadow:0 2px 10px #0001}
+input[type=text]{width:100%;box-sizing:border-box;padding:10px;border:1px solid #ccd;border-radius:8px}
+button{margin-top:10px;padding:10px 18px;border:0;border-radius:8px;background:#3b5bdb;color:#fff;cursor:pointer}
+#answer{white-space:pre-wrap}small{color:#667}
+</style></head><body>
+<h1>Document Q&amp;A</h1>
+<section><h3>1. Upload a PDF or text file</h3><input type="file" id="file" accept=".pdf,.txt,.md"><br>
+<button id="upload">Upload</button> <small id="status"></small></section>
+<section><h3>2. Ask a question</h3><input type="text" id="q" placeholder="What is this document about?">
+<button id="ask">Ask</button><p id="answer"></p><ul id="sources"></ul></section>
+<script>
+const $ = id => document.getElementById(id);
+async function call(url, options, target) {
+  target.textContent = "Working...";
+  const res = await fetch(url, options);
+  const data = await res.json().catch(() => ({detail: "Server error"}));
+  if (!res.ok) { target.textContent = data.detail; return null; }
+  return data;
+}
+$("upload").onclick = async () => {
+  if (!$("file").files[0]) return;
+  const form = new FormData(); form.append("file", $("file").files[0]);
+  const data = await call("/documents", {method: "POST", body: form}, $("status"));
+  if (data) $("status").textContent = `${data.file}: ${data.chunks} chunks indexed`;
+};
+$("ask").onclick = async () => {
+  $("sources").replaceChildren();
+  const data = await call("/ask", {method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({question: $("q").value})}, $("answer"));
+  if (!data) return;
+  $("answer").textContent = data.answer;
+  for (const s of data.sources) {
+    const li = document.createElement("li");
+    li.textContent = `[${s.id}] ${s.file}, page ${s.page}: ${s.snippet}`;
+    $("sources").append(li);
+  }
+};
+</script></body></html>
